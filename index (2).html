@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Trade</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0088cc;
+            --secondary: #6c757d;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --dark: #1a1a1a;
+            --light: #f8f9fa;
+            --background: #0a0a0a;
+            --card-bg: #121212;
+            --text: #e0e0e0;
+            --border: #333333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), #005580);
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: #ffcc00;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .balance {
+            text-align: center;
+        }
+
+        .balance-amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffcc00;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-around;
+            background: var(--dark);
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.3s;
+            padding: 5px 15px;
+            border-radius: 10px;
+        }
+
+        .nav-item.active {
+            background: rgba(0, 136, 204, 0.2);
+        }
+
+        .nav-item i {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .nav-item:hover {
+            transform: translateY(-3px);
+        }
+
+        .content {
+            padding: 20px;
+            min-height: 400px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .btn {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            outline: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            border-radius: 50px;
+            border: 2px solid transparent;
+            background: linear-gradient(45deg, var(--primary), #00cc88, #0088cc) border-box;
+            mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: destination-out;
+            mask-composite: exclude;
+            animation: border-animation 3s linear infinite;
+        }
+
+        @keyframes border-animation {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .vip-plans {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .plan-item {
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid #333;
+            transition: 0.3s;
+        }
+
+        .plan-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .plan-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffcc00;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .plan-features {
+            list-style-type: none;
+            margin: 15px 0;
+        }
+
+        .plan-features li {
+            padding: 5px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .plan-features i {
+            color: var(--success);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: var(--dark);
+            font-size: 0.9rem;
+            color: var(--secondary);
+        }
+
+        .telegram-channel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            padding: 12px;
+            background: var(--primary);
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .telegram-channel:hover {
+            background: #006699;
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                border-radius: 0;
+            }
+            
+            nav {
+                flex-wrap: wrap;
+            }
+            
+            .nav-item {
+                width: 33.33%;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-robot"></i>
+                <h1>AI Trade</h1>
+            </div>
+            <div class="user-info">
+                <div class="balance">
+                    <div>Balance</div>
+                    <div class="balance-amount">$50.00</div>
+                </div>
+                <div class="user">
+                    <div>User</div>
+                    <div>unknown</div>
+                </div>
+            </div>
+        </header>
+
+        <nav>
+            <div class="nav-item active" data-target="home">
+                <i class="fas fa-home"></i>
+                <span>HOME</span>
+            </div>
+            <div class="nav-item" data-target="tasks">
+                <i class="fas fa-tasks"></i>
+                <span>TASK</span>
+            </div>
+            <div class="nav-item" data-target="withdraw">
+                <i class="fas fa-money-bill-wave"></i>
+                <span>WITHDRAW</span>
+            </div>
+            <div class="nav-item" data-target="deposit">
+                <i class="fas fa-wallet"></i>
+                <span>DEPOSIT</span>
+            </div>
+            <div class="nav-item" data-target="vip">
+                <i class="fas fa-crown"></i>
+                <span>VIP</span>
+            </div>
+        </nav>
+
+        <div class="content">
+            <!-- Home Section -->
+            <div class="section active" id="home">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-chart-line"></i>TODAY INCOME</h3>
+                    <div style="font-size: 2rem; text-align: center; color: #ffcc00;">$5.25</div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-bullhorn"></i>NOTICE</h3>
+                    <p>NEW TASK ADDED</p>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-history"></i> সাম্প্রতিক কার্যক্রম</h3>
+                    <div class="task-item">
+                        <div>টাস্ক সম্পন্ন</div>
+                        <div style="color: var(--success);">+$2.50</div>
+                    </div>
+                    <div class="task-item">
+                        <div>রেফারেল বোনাস</div>
+                        <div style="color: var(--success);">+$5.00</div>
+                    </div>
+                    <div class="task-item">
+                        <div>উইথড্র</div>
+                        <div style="color: var(--danger);">-$10.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tasks Section -->
+            <div class="section" id="tasks">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-tasks"></i> উপলব্ধ টাস্ক</h3>
+                    
+                    <div class="task-item">
+                        <div>
+                            <div>টেলিগ্রাম চ্যানেল জয়েন করুন</div>
+                            <div style="font-size: 0.8rem; color: var(--secondary);">সময়: 10 min</div>
+                        </div>
+                        <button class="btn">$1.50</button>
+                    </div>
+                    
+                    <div class="task-item">
+                        <div>
+                            <div>YouTube ভিডিও লাইক করুন</div>
+                            <div style="font-size: 0.8rem; color: var(--secondary);">সময়: 5 min</div>
+                        </div>
+                        <button class="btn">$0.75</button>
+                    </div>
+                    
+                    <div class="task-item">
+                        <div>
+                            <div>Facebook পেজ ফলো করুন</div>
+                            <div style="font-size: 0.8rem; color: var(--secondary);">সময়: 8 min</div>
+                        </div>
+                        <button class="btn">$1.00</button>
+                    </div>
+                    
+                    <div class="task-item">
+                        <div>
+                            <div>অ্যাপ রিভিউ লিখুন</div>
+                            <div style="font-size: 0.8rem; color: var(--secondary);">সময়: 15 min</div>
+                        </div>
+                        <button class="btn">$2.50</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Withdraw Section -->
+            <div class="section" id="withdraw">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-money-bill-wave"></i> উইথড্র</h3>
+                    
+                    <div class="form-group">
+                        <label for="withdraw-amount">টাকার পরিমাণ</label>
+                        <input type="number" class="form-control" id="withdraw-amount" placeholder="Enter amount ($)">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="withdraw-method">পদ্ধতি</label>
+                        <select class="form-control" id="withdraw-method">
+                            <option>Bitcoin</option>
+                            <option>Perfect Money</option>
+                            <option>Payeer</option>
+                            <option>Telegram Stars</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="wallet-address">ওয়ালেট ঠিকানা</label>
+                        <input type="text" class="form-control" id="wallet-address" placeholder="Enter wallet address">
+                    </div>
+                    
+                    <button class="btn" style="width: 100%;">উইথড্র Request</button>
+                </div>
+            </div>
+
+            <!-- Deposit Section -->
+            <div class="section" id="deposit">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-wallet"></i> ডিপোজিট</h3>
+                    
+                    <div class="form-group">
+                        <label for="deposit-amount">টাকার পরিমাণ</label>
+                        <input type="number" class="form-control" id="deposit-amount" placeholder="Enter amount ($)">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="deposit-method">পদ্ধতি</label>
+                        <select class="form-control" id="deposit-method">
+                            <option>Bitcoin</option>
+                            <option>Perfect Money</option>
+                            <option>Payeer</option>
+                            <option>Telegram Stars</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn" style="width: 100%;">ডিপোজিট করুন</button>
+                </div>
+            </div>
+
+            <!-- VIP Section -->
+            <div class="section" id="vip">
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-crown"></i> VIP প্ল্যান</h3>
+                    <p>উচ্চতর আয় এবং এক্সক্লুসিভ সুবিধার জন্য VIP প্ল্যান কিনুন।</p>
+                    
+                    <div class="vip-plans">
+                        <div class="plan-item">
+                            <h4>বেসিক প্ল্যান</h4>
+                            <div class="plan-price">$5</div>
+                            <ul class="plan-features">
+                                <li><i class="fas fa-check"></i> দৈনিক 10 টাস্ক</li>
+                                <li><i class="fas fa-check"></i> টাস্ক মান $0.75</li>
+                                <li><i class="fas fa-check"></i> সাপোর্ট</li>
+                            </ul>
+                            <button class="btn" style="width: 100%;">কিনুন</button>
+                        </div>
+                        
+                        <div class="plan-item">
+                            <h4>সিলভার প্ল্যান</h4>
+                            <div class="plan-price">$10</div>
+                            <ul class="plan-features">
+                                <li><i class="fas fa-check"></i> দৈনিক 20 টাস্ক</li>
+                                <li><i class="fas fa-check"></i> টাস্ক মান $1.00</li>
+                                <li><i class="fas fa-check"></i> প্রায়োরিটি সাপোর্ট</li>
+                            </ul>
+                            <button class="btn" style="width: 100%;">কিনুন</button>
+                        </div>
+                        
+                        <div class="plan-item">
+                            <h4>গোল্ড প্ল্যান</h4>
+                            <div class="plan-price">$20</div>
+                            <ul class="plan-features">
+                                <li><i class="fas fa-check"></i> দৈনিক 40 টাস্ক</li>
+                                <li><i class="fas fa-check"></i> টাস্ক মান $1.25</li>
+                                <li><i class="fas fa-check"></i> 24/7 সাপোর্ট</li>
+                            </ul>
+                            <button class="btn" style="width: 100%;">কিনুন</button>
+                        </div>
+                        
+                        <div class="plan-item">
+                            <h4>প্লাটিনাম প্ল্যান</h4>
+                            <div class="plan-price">$50</div>
+                            <ul class="plan-features">
+                                <li><i class="fas fa-check"></i> দৈনিক 100 টাস্ক</li>
+                                <li><i class="fas fa-check"></i> টাস্ক মান $1.50</li>
+                                <li><i class="fas fa-check"></i> VIP সাপোর্ট</li>
+                            </ul>
+                            <button class="btn" style="width: 100%;">কিনুন</button>
+                        </div>
+                        
+                        <div class="plan-item">
+                            <h4>ডায়মন্ড প্ল্যান</h4>
+                            <div class="plan-price">$100</div>
+                            <ul class="plan-features">
+                                <li><i class="fas fa-check"></i> আনলিমিটেড টাস্ক</li>
+                                <li><i class="fas fa-check"></i> টাস্ক মান $2.00</li>
+                                <li><i class="fas fa-check"></i> 24/7 VIP সাপোর্ট</li>
+                            </ul>
+                            <button class="btn" style="width: 100%;">কিনুন</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>AI Trade &copy; 2023. All rights reserved.</p>
+            <a href="https://t.me/doearnbd" class="telegram-channel">
+                <i class="fab fa-telegram"></i> আমাদের টেলিগ্রাম চ্যানেল জয়েন করুন
+            </a>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Navigation handling
+            const navItems = document.querySelectorAll('.nav-item');
+            const sections = document.querySelectorAll('.section');
+            
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const target = this.getAttribute('data-target');
+                    
+                    // Remove active class from all nav items and sections
+                    navItems.forEach(navItem => navItem.classList.remove('active'));
+                    sections.forEach(section => section.classList.remove('active'));
+                    
+                    // Add active class to clicked nav item and corresponding section
+                    this.classList.add('active');
+                    document.getElementById(target).classList.add('active');
+                });
+            });
+            
+            // Simulate task completion
+            const taskButtons = document.querySelectorAll('#tasks .btn');
+            taskButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    alert('টাস্ক সম্পন্ন হয়েছে! আপনার অ্যাকাউন্টে টাকা যোগ করা হয়েছে।');
+                });
+            });
+            
+            // Simulate plan purchase
+            const planButtons = document.querySelectorAll('#vip .btn');
+            planButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    alert('প্ল্যান সফলভাবে ক্রয় করা হয়েছে! আপনার অ্যাকাউন্ট আপগ্রেড করা হয়েছে।');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
